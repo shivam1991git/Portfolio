@@ -9,7 +9,7 @@ const StackScene = dynamic(() => import("./three/StackScene"), { ssr: false });
 const LAYERS = [
   { index: "01", name: "Client", stack: "React · Next.js", top: "24%" },
   { index: "02", name: "API", stack: "Node.js · NestJS", top: "41%" },
-  { index: "03", name: "Data", stack: "MongoDB · MySQL", top: "58%" },
+  { index: "03", name: "Data", stack: "MongoDB · MySQL · PostgreSql ", top: "58%" },
 ];
 
 function supportsWebGL() {

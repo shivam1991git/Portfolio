@@ -5,12 +5,13 @@ import { ArrowDown, ArrowRight, Download } from "lucide-react";
 import { profile, socials } from "../lib/content";
 import { ease } from "../lib/motion";
 import HeroVisual from "./HeroVisual";
+import { useIntroDone } from "./PortraitIntro";
 import { Button } from "./ui/Button";
 import { SocialIcon } from "./ui/Icons";
 import { container, Serif } from "./ui/Section";
 
 /** Each letter rises out of a mask — the h1 keeps the plain-text name for screen readers. */
-function SplitWord({ word, delay, className = "" }: { word: string; delay: number; className?: string }) {
+function SplitWord({ word, delay, play, className = "" }: { word: string; delay: number; play: boolean; className?: string }) {
   return (
     <span aria-hidden="true" className={`block overflow-hidden pb-[0.06em] ${className}`}>
       {word.split("").map((char, i) => (
@@ -18,7 +19,7 @@ function SplitWord({ word, delay, className = "" }: { word: string; delay: numbe
           key={i}
           className="inline-block"
           initial={{ y: "110%" }}
-          animate={{ y: 0 }}
+          animate={play ? { y: 0 } : undefined}
           transition={{ duration: 1, ease, delay: delay + i * 0.04 }}
         >
           {char}
@@ -28,13 +29,16 @@ function SplitWord({ word, delay, className = "" }: { word: string; delay: numbe
   );
 }
 
-const fadeIn = (delay: number) => ({
+/** Entrance animations hold until the portrait intro hands over to the page. */
+const fadeIn = (delay: number, play: boolean) => ({
   initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
+  animate: play ? { opacity: 1, y: 0 } : undefined,
   transition: { duration: 0.8, ease, delay },
 });
 
 export default function Hero() {
+  const play = useIntroDone();
+
   return (
     <section
       id="home"
@@ -52,7 +56,7 @@ export default function Hero() {
         {/* ===== Copy ===== */}
         <div className="min-w-0 lg:col-span-7">
           <motion.p
-            {...fadeIn(0)}
+            {...fadeIn(0, play)}
             className="inline-flex max-w-full items-center gap-2.5 rounded-full border border-line bg-ink-900/70 py-1.5 pl-2.5 pr-4 text-[13px] text-muted backdrop-blur"
           >
             <span className="h-2 w-2 shrink-0 animate-pulse-dot rounded-full bg-green-400" />
@@ -68,22 +72,22 @@ export default function Hero() {
             aria-label={profile.name}
             className="mt-8 text-[clamp(3.6rem,15vw,8.75rem)] font-semibold leading-[0.9] tracking-[-0.055em]"
           >
-            <SplitWord word={profile.firstName} delay={0.15} />
-            <SplitWord word={`${profile.lastName}.`} delay={0.3} />
+            <SplitWord word={profile.firstName} delay={0.15} play={play} />
+            <SplitWord word={`${profile.lastName}.`} delay={0.3} play={play} />
           </h1>
 
-          <motion.p {...fadeIn(0.7)} className="mt-6 text-2xl tracking-tight text-muted sm:text-3xl">
+          <motion.p {...fadeIn(0.7, play)} className="mt-6 text-2xl tracking-tight text-muted sm:text-3xl">
             <Serif>
               <span className="text-fg">Full stack developer</span>
             </Serif>{" "}
             — from interface to index.
           </motion.p>
 
-          <motion.p {...fadeIn(0.8)} className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted">
+          <motion.p {...fadeIn(0.8, play)} className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted">
             {profile.intro}
           </motion.p>
 
-          <motion.div {...fadeIn(0.9)} className="mt-9 flex flex-col gap-3 min-[460px]:flex-row min-[460px]:items-center">
+          <motion.div {...fadeIn(0.9, play)} className="mt-9 flex flex-col gap-3 min-[460px]:flex-row min-[460px]:items-center">
             <Button href="#projects" magnetic>
               View selected work
               <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
@@ -94,7 +98,7 @@ export default function Hero() {
             </Button>
           </motion.div>
 
-          <motion.div {...fadeIn(1)} className="mt-9 flex items-center gap-5">
+          <motion.div {...fadeIn(1, play)} className="mt-9 flex items-center gap-5">
             <a
               href="#contact"
               className="text-sm text-muted underline decoration-line-strong underline-offset-[6px] transition-colors hover:text-fg hover:decoration-accent"
@@ -124,7 +128,7 @@ export default function Hero() {
         <motion.div
           className="lg:col-span-5"
           initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
+          animate={play ? { opacity: 1, scale: 1 } : undefined}
           transition={{ duration: 1.2, ease, delay: 0.4 }}
         >
           <HeroVisual />

@@ -15,7 +15,7 @@ type ButtonProps = {
 
 const variants = {
   primary: "bg-accent text-ink-950 hover:bg-accent-strong",
-  secondary: "border border-line-strong text-fg hover:border-white/30 hover:bg-white/[0.04]",
+  secondary: "border border-line-strong text-fg hover:border-tint/30 hover:bg-tint/[0.04]",
 };
 
 /** Pill link-button. `magnetic` makes it lean toward a nearby mouse cursor. */

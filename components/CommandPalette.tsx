@@ -5,6 +5,7 @@ import { ArrowRight, Copy, CornerDownLeft, Download, Hash, Search } from "lucide
 import { useEffect, useMemo, useRef, useState } from "react";
 import { profile, sections, socials } from "../lib/content";
 import { ease } from "../lib/motion";
+import { lockScroll, scrollToTarget } from "../lib/scroll";
 import { SocialIcon } from "./ui/Icons";
 
 type Item = {
@@ -36,7 +37,8 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
         label: s.label,
         icon: <Hash size={15} aria-hidden="true" />,
         run: () => {
-          document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth" });
+          const el = document.getElementById(s.id);
+          if (el) scrollToTarget(el);
           history.replaceState(null, "", `#${s.id}`);
         },
       })),
@@ -85,11 +87,11 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
   // Lock page scroll and return focus to wherever it was when the palette closes
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
-    document.body.style.overflow = "hidden";
+    lockScroll(true);
     inputRef.current?.focus();
 
     return () => {
-      document.body.style.overflow = "";
+      lockScroll(false);
       previous?.focus?.();
     };
   }, []);
@@ -184,7 +186,7 @@ function PaletteDialog({ onClose }: { onClose: () => void }) {
                   onMouseMove={() => setCursor(index)}
                   onClick={() => runItem(item)}
                   className={`flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                    selected ? "bg-white/[0.06] text-fg" : "text-muted"
+                    selected ? "bg-tint/[0.06] text-fg" : "text-muted"
                   }`}
                 >
                   <span className={selected ? "text-accent" : "text-subtle"}>{item.icon}</span>

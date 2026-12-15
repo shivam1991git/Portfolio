@@ -5,6 +5,7 @@ import { ArrowUpRight, Command, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { profile, sections } from "../lib/content";
 import { ease } from "../lib/motion";
+import { lockScroll } from "../lib/scroll";
 import CommandPalette from "./CommandPalette";
 
 const SECTION_IDS = sections.map((s) => s.id);
@@ -102,12 +103,12 @@ export default function Navbar() {
       if (event.key === "Escape") setMenuOpen(false);
     };
 
-    document.body.style.overflow = "hidden";
+    lockScroll(true);
     window.addEventListener("keydown", onKey);
     firstLinkRef.current?.focus();
 
     return () => {
-      document.body.style.overflow = "";
+      lockScroll(false);
       window.removeEventListener("keydown", onKey);
       toggle?.focus();
     };
@@ -208,7 +209,7 @@ export default function Navbar() {
                 {active === id && (
                   <motion.span
                     layoutId="nav-active"
-                    className="absolute inset-0 rounded-full bg-white/[0.08]"
+                    className="absolute inset-0 rounded-full bg-tint/[0.08]"
                     transition={{ type: "spring", stiffness: 380, damping: 32 }}
                   />
                 )}

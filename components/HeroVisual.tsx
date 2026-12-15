@@ -30,7 +30,7 @@ function StackFallback({ hidden }: { hidden: boolean }) {
     >
       <div
         className={`h-full w-full rounded-[6px] border bg-ink-800/80 p-[9%] ${
-          accent ? "border-accent/80" : "border-white/25"
+          accent ? "border-accent/80" : "border-tint/25"
         }`}
       >
         {children}
@@ -48,7 +48,7 @@ function StackFallback({ hidden }: { hidden: boolean }) {
         false,
         <div className="grid h-full grid-cols-3 items-center gap-[10%]">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="aspect-square rounded-full border border-white/30 bg-ink-700" />
+            <div key={i} className="aspect-square rounded-full border border-tint/30 bg-ink-700" />
           ))}
         </div>
       )}

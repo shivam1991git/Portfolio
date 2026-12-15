@@ -1,10 +1,10 @@
 import { experience } from "../lib/content";
-import { Section, Serif } from "./ui/Section";
-import { Timeline } from "./ui/Timeline";
+import { Serif } from "./ui/Section";
+import { StorySection } from "./ui/Timeline";
 
 export default function Experience() {
   return (
-    <Section
+    <StorySection
       id="experience"
       index="04"
       label="Experience"
@@ -14,8 +14,7 @@ export default function Experience() {
         </>
       }
       intro="A professional journey building real-world applications — from reusable React components to enterprise data pipelines."
-    >
-      <Timeline entries={experience} />
-    </Section>
+      entries={experience}
+    />
   );
 }

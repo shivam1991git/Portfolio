@@ -3,6 +3,7 @@ import lmsImage from "../public/images/lms.webp";
 import rideItImage from "../public/images/cab-booking.webp";
 import ecommerceImage from "../public/images/e-commerce.webp";
 import portraitImage from "../public/images/portrait.webp";
+import portraitCutoutImage from "../public/images/portrait-cutout.webp";
 import type { TechIconKey } from "./tech-icons";
 
 /* ================= PROFILE ================= */
@@ -16,10 +17,15 @@ export const profile = {
   phone: { display: "+91 96530 81173", href: "tel:+919653081173" },
   resume: "/docs/Shivam_Singh.pdf",
   portrait: portraitImage,
+  /** Same photo with the studio backdrop removed, so it sits on the page background. */
+  portraitCutout: portraitCutoutImage,
   current: { company: "Hubblehox", focus: "building an enterprise LMS" },
   intro:
     "I build production-ready web applications end to end — interfaces in React and Next.js, APIs in Node.js and NestJS, and data layers in MongoDB and MySQL.",
 };
+
+/** Shown one by one on the hero's flip calendar. */
+export const flipSkills = ["React", "Next.js", "TypeScript", "Node.js", "NestJS", "MongoDB", "MySQL", "AWS"];
 
 export type SocialKey = "github" | "linkedin" | "instagram";
 
@@ -68,7 +74,7 @@ export const about = {
     { label: "Currently", value: "Full Stack Developer at Hubblehox" },
     { label: "Education", value: "MCA, Tezpur University" },
     { label: "Shipping since", value: "2024" },
-    { label: "Core stack", value: "React · Next.js · NestJS · MongoDB" },
+    { label: "Core stack", value: "React · Next.js · NodeJS · NestJS · MongoDB" },
   ],
   focus: [
     { title: "Frontend", text: "Responsive interfaces with React, Next.js and TypeScript." },

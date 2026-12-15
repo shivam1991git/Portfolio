@@ -1,10 +1,10 @@
 import { education } from "../lib/content";
-import { Section, Serif } from "./ui/Section";
-import { Timeline } from "./ui/Timeline";
+import { Serif } from "./ui/Section";
+import { StorySection } from "./ui/Timeline";
 
 export default function Education() {
   return (
-    <Section
+    <StorySection
       id="education"
       index="05"
       label="Education"
@@ -14,8 +14,7 @@ export default function Education() {
         </>
       }
       intro="Academic background and qualifications that shaped how I think about software, data and systems."
-    >
-      <Timeline entries={education} />
-    </Section>
+      entries={education}
+    />
   );
 }

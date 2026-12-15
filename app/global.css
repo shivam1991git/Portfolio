@@ -10,6 +10,7 @@
   --color-line: rgb(255 255 255 / 0.08);
   --color-line-strong: rgb(255 255 255 / 0.16);
   --color-fg: #ededef;
+  --color-tint: #ffffff;
   --color-muted: #a1a1aa;
   --color-subtle: #82828c;
   --color-accent: #ff6b3d;
@@ -39,6 +40,76 @@
       box-shadow: 0 0 0 8px rgb(74 222 128 / 0);
     }
   }
+}
+
+/* ================= LIGHT MODE =================
+   The pull cord sets <html data-mode="light">. Every utility reads these
+   variables, so overriding them here re-colours the whole site. */
+
+html[data-mode="light"] {
+  --color-ink-950: #f5f4f0;
+  --color-ink-900: #ffffff;
+  --color-ink-800: #ebe9e4;
+  --color-ink-700: #dedbd4;
+  --color-line: rgb(0 0 0 / 0.09);
+  --color-line-strong: rgb(0 0 0 / 0.18);
+  --color-fg: #141416;
+  --color-muted: #52525b;
+  --color-subtle: #6b6b75;
+  --color-accent: #e2521f;
+  --color-accent-strong: #ff6b3d;
+  --color-tint: #000000;
+  color-scheme: light;
+}
+
+/* ================= DOORS (projects) =================
+   The wall, stone casings and floor the project doors stand in. */
+
+:root {
+  --wall-hi: #1c1c21;
+  --wall: #111114;
+  --floor: #0b0b0d;
+  --floor-2: #151518;
+  --casing-hi: #5c5c66;
+  --casing-lo: #303036;
+  --lamp: rgb(255 214 170 / 0.11);
+  --room: #08070a;
+}
+
+html[data-mode="light"] {
+  --wall-hi: #efebe5;
+  --wall: #ddd7cf;
+  --floor: #cec7bd;
+  --floor-2: #e6e1da;
+  --casing-hi: #ffffff;
+  --casing-lo: #e4dfd8;
+  --lamp: rgb(255 255 255 / 0.8);
+}
+
+/* while walking through a door, the page chrome steps out of the way */
+body[data-walking] :is(header, [data-cord], [data-hide-walk]) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* Theme switch: the new theme grows out of the cord's knob (View Transitions API) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Lenis drives scrolling — native smooth scroll would fight it */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis {
+  scroll-behavior: auto;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
 }
 
 /* ================= BASE ================= */
@@ -106,8 +177,8 @@ canvas {
 /* Hairline blueprint grid, faded toward the edges */
 @utility bg-blueprint {
   background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    linear-gradient(to right, color-mix(in srgb, var(--color-tint) 4.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-tint) 4.5%, transparent) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: radial-gradient(ellipse 70% 60% at 60% 40%, black 30%, transparent 75%);
 }

@@ -2,11 +2,12 @@
 
 import { motion } from "framer-motion";
 import { ArrowDown, ArrowRight, Download } from "lucide-react";
-import { profile, socials } from "../lib/content";
+import { flipSkills, profile, socials } from "../lib/content";
 import { ease } from "../lib/motion";
-import HeroVisual from "./HeroVisual";
+import AbilityCard from "./AbilityCard";
 import { useIntroDone } from "./PortraitIntro";
 import { Button } from "./ui/Button";
+import { FlipCalendar } from "./ui/FlipCalendar";
 import { SocialIcon } from "./ui/Icons";
 import { container, Serif } from "./ui/Section";
 
@@ -83,7 +84,11 @@ export default function Hero() {
             — from interface to index.
           </motion.p>
 
-          <motion.p {...fadeIn(0.8, play)} className="mt-5 max-w-xl text-pretty text-base leading-7 text-muted">
+          <motion.p {...fadeIn(0.75, play)} className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 text-xl tracking-tight text-muted sm:text-2xl">
+            I build with <FlipCalendar words={flipSkills} play={play} className="text-[1.15em]" />
+          </motion.p>
+
+          <motion.p {...fadeIn(0.8, play)} className="mt-6 max-w-xl text-pretty text-base leading-7 text-muted">
             {profile.intro}
           </motion.p>
 
@@ -114,7 +119,7 @@ export default function Hero() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${s.label} profile`}
-                    className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-white/[0.05] hover:text-fg"
+                    className="grid h-10 w-10 place-items-center rounded-full text-muted transition-colors hover:bg-tint/[0.05] hover:text-fg"
                   >
                     <SocialIcon name={s.key} />
                   </a>
@@ -124,14 +129,14 @@ export default function Hero() {
           </motion.div>
         </div>
 
-        {/* ===== The Stack ===== */}
+        {/* ===== Portrait ===== */}
         <motion.div
           className="lg:col-span-5"
           initial={{ opacity: 0, scale: 0.96 }}
           animate={play ? { opacity: 1, scale: 1 } : undefined}
           transition={{ duration: 1.2, ease, delay: 0.4 }}
         >
-          <HeroVisual />
+          <AbilityCard />
         </motion.div>
       </div>
 

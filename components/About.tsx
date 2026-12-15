@@ -1,6 +1,6 @@
-import Image from "next/image";
 import { Code2, Database, Rocket, Server } from "lucide-react";
-import { about, profile } from "../lib/content";
+import { about } from "../lib/content";
+import HeroVisual from "./HeroVisual";
 import { Reveal } from "./ui/Reveal";
 import { Section, Serif } from "./ui/Section";
 
@@ -20,25 +20,11 @@ export default function About() {
       intro={about.lead}
     >
       <div className="grid gap-12 lg:grid-cols-12 lg:gap-10">
-        {/* ===== Portrait ===== */}
+        {/* ===== The Stack (3D) ===== */}
         <Reveal className="lg:col-span-5">
-          <figure className="lg:sticky lg:top-28">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-ink-900">
-              <Image
-                src={profile.portrait}
-                alt={`Portrait of ${profile.name}`}
-                fill
-                placeholder="blur"
-                sizes="(min-width: 1024px) 420px, (min-width: 640px) 70vw, 100vw"
-                className="object-cover object-[50%_30%]"
-              />
-              <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-950/80 to-transparent" />
-            </div>
-            <figcaption className="mt-4 flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">
-              <span>{profile.name}</span>
-              <span>{profile.role}</span>
-            </figcaption>
-          </figure>
+          <div className="lg:sticky lg:top-28">
+            <HeroVisual />
+          </div>
         </Reveal>
 
         {/* ===== Story ===== */}

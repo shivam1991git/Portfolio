@@ -4,6 +4,9 @@ import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import Navbar from "../components/Navbar";
 import ScrollProgress from "../components/ScrollProgress";
 import Providers from "../components/Providers";
+import PullCord from "../components/PullCord";
+import SmoothScroll from "../components/SmoothScroll";
+import BackToTop from "../components/BackToTop";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
@@ -36,7 +39,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}>
+    <html
+      lang="en"
+      className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Apply the saved light/dark choice before the first paint, so there is no flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}`,
+          }}
+        />
+      </head>
       <body>
         <noscript>
           <style>{`#portrait-intro{display:none!important}`}</style>
@@ -48,9 +63,12 @@ export default function RootLayout({
           Skip to content
         </a>
         <Providers>
+          <SmoothScroll />
           <ScrollProgress />
+          <PullCord />
           <Navbar />
           {children}
+          <BackToTop />
         </Providers>
       </body>
     </html>

@@ -7,6 +7,7 @@ import { profile, sections } from "../lib/content";
 import { ease } from "../lib/motion";
 import { lockScroll } from "../lib/scroll";
 import CommandPalette from "./CommandPalette";
+import { LogoMark, LogoName } from "./ui/Logo";
 
 const SECTION_IDS = sections.map((s) => s.id);
 const NAV_LINKS = sections.filter((s) => s.id !== "home");
@@ -181,15 +182,11 @@ export default function Navbar() {
           <a
             href="#home"
             onClick={() => closeMenu("home")}
-            className="flex h-11 items-center gap-3 rounded-full border border-line bg-ink-900/70 pl-1.5 pr-4 backdrop-blur-xl"
+            className="group/logo flex h-11 items-center gap-2.5 rounded-full border border-line bg-ink-900/70 pl-1 pr-4 backdrop-blur-xl transition-colors duration-300 hover:border-line-strong"
             aria-label={`${profile.name} — back to top`}
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-fg text-[13px] font-bold tracking-tighter text-ink-950">
-              <span>
-                S<span className="text-accent">S</span>
-              </span>
-            </span>
-            <span className="whitespace-nowrap text-sm font-medium tracking-tight">{profile.name}</span>
+            <LogoMark />
+            <LogoName name={profile.name} />
           </a>
 
           <nav

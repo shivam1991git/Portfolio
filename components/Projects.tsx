@@ -19,6 +19,18 @@ import { ease } from "../lib/motion";
 import { lockScroll, scrollToTarget } from "../lib/scroll";
 import { Tag } from "./ui/Icons";
 
+/** Live badge for a project that is still being built. */
+function StatusBadge({ text, className = "" }: { text: string; className?: string }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-2 rounded-full border border-line-strong bg-ink-900/70 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-muted ${className}`}
+    >
+      <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-[#4ade80]" aria-hidden="true" />
+      {text}
+    </span>
+  );
+}
+
 /* =====================================================================
    Projects: one door per project
    A lit wall of arched doors. Hover a door and the others fade away, it
@@ -277,6 +289,11 @@ function ProjectRoom({ index, onBack, leaving }: { index: number; onBack: () => 
           >
             {project.title}
           </motion.h2>
+          {project.status && (
+            <motion.div {...float(1)} className="mt-5">
+              <StatusBadge text={project.status} />
+            </motion.div>
+          )}
           <motion.p {...float(2)} className="mt-6 max-w-2xl text-pretty text-lg leading-8 text-muted">
             {project.description}
           </motion.p>
@@ -607,6 +624,7 @@ export default function Projects() {
                   >
                     <h3 className="text-2xl font-semibold tracking-[-0.03em]">{shown.title}</h3>
                     <p className="mt-1 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-subtle">{shown.context}</p>
+                    {shown.status && <StatusBadge text={shown.status} className="mt-2" />}
                     <p className="mx-auto mt-3 line-clamp-2 max-w-xs text-sm leading-6 text-muted">{shown.description}</p>
                   </motion.div>
                 )}
@@ -690,6 +708,7 @@ export default function Projects() {
                   >
                     <h3 className="text-[2.1rem] font-semibold leading-[1.05] tracking-[-0.03em]">{shown.title}</h3>
                     <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.1em] text-muted">{shown.context}</p>
+                    {shown.status && <StatusBadge text={shown.status} className="mt-3" />}
                     <ul className="mt-5 flex flex-col gap-2.5">
                       {shown.features.slice(0, 5).map((f, k) => (
                         <motion.li

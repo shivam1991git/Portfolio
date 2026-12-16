@@ -158,12 +158,12 @@ export default function AbilityCard() {
                 className="object-contain object-bottom [mask-image:linear-gradient(to_bottom,black_80%,transparent)]"
                 draggable={false}
               />
-              <div className="absolute inset-x-0 bottom-3 flex justify-center">
+              {/* <div className="absolute inset-x-0 bottom-3 flex justify-center">
                 <span className="rounded-full border border-line-strong bg-ink-950/60 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-muted backdrop-blur">
-                  <span className="hidden [@media(pointer:fine)]:inline">Hover to flip</span>
+                  <span className="hidden [@media(pointer:fine)]:inline">Hover to flip</span> 
                   <span className="[@media(pointer:fine)]:hidden">Tap to flip</span>
                 </span>
-              </div>
+              </div> */}
             </div>
 
             {/* ===== Back: the stack ===== */}
@@ -209,12 +209,12 @@ export default function AbilityCard() {
         </motion.div>
       </div>
 
-      <figcaption className="mt-4 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">
+      <figcaption className="mt-4 flex items-center justify-center gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">
         <span>{profile.name}</span>
-        <span className="text-right">
+        {/* <span className="text-right">
           <span className="hidden [@media(pointer:fine)]:inline">Hover the card to see the details</span>
           <span className="[@media(pointer:fine)]:hidden">Tilt or drag · tap to flip</span>
-        </span>
+        </span> */}
       </figcaption>
     </figure>
   );

@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0a0a0b"/>
-  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#ffffff" stroke-opacity=".16" stroke-width="2"/>
-  <text x="32" y="42" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="700" letter-spacing="-1" fill="#ededef">S<tspan fill="#ff6b3d">S</tspan></text>
+  <rect width="64" height="64" rx="32" fill="#ededef"/>
+  <g transform="translate(9 9) scale(1.4375)" fill="none" stroke-width="3.4" stroke-linecap="round">
+    <path transform="translate(1.6 1.4)" stroke="#ff6b3d" d="M21.4 10.6c-1.1-1.7-3-2.7-5.3-2.7-3.1 0-5.4 1.8-5.4 4.3 0 5.9 11.2 3.6 11.2 9.6 0 2.7-2.4 4.4-5.7 4.4-2.4 0-4.5-1-5.7-2.8"/>
+    <path stroke="#0a0a0b" d="M21.4 10.6c-1.1-1.7-3-2.7-5.3-2.7-3.1 0-5.4 1.8-5.4 4.3 0 5.9 11.2 3.6 11.2 9.6 0 2.7-2.4 4.4-5.7 4.4-2.4 0-4.5-1-5.7-2.8"/>
+  </g>
 </svg>

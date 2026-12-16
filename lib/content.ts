@@ -19,13 +19,13 @@ export const profile = {
   portrait: portraitImage,
   /** Same photo with the studio backdrop removed, so it sits on the page background. */
   portraitCutout: portraitCutoutImage,
-  current: { company: "Hubblehox", focus: "building an enterprise LMS" },
+  current: { company: "Hubblehox", focus: "building a production EdTech LMS (web + mobile)" },
   intro:
-    "I build production-ready web applications end to end — interfaces in React and Next.js, APIs in Node.js and NestJS, and data layers in MongoDB and MySQL.",
+    "I build production-ready web and mobile applications end to end — interfaces in React, Next.js and React Native, APIs in Node.js and NestJS, data layers in MongoDB and MySQL, and heavy jobs on GCP.",
 };
 
 /** Shown one by one on the hero's flip calendar. */
-export const flipSkills = ["React", "Next.js", "TypeScript", "Node.js", "NestJS", "MongoDB", "MySQL", "AWS"];
+export const flipSkills = ["React", "Next.js", "React Native", "TypeScript", "Node.js", "NestJS", "MongoDB", "MySQL", "GCP", "AWS"];
 
 export type SocialKey = "github" | "linkedin" | "instagram";
 
@@ -67,18 +67,18 @@ export const about = {
   lead: "I turn complex requirements into software that is clean, fast and easy to maintain.",
   paragraphs: [
     "My journey into software development began with curiosity and grew into a passion for building things that make a difference. As an MCA graduate working professionally since 2024, I've grown from an eager learner into a confident full stack developer.",
-    "Today I work on a comprehensive Learning Management System at Hubblehox, owning features across both the frontend and the backend — from reusable UI components to aggregation pipelines and bulk-data workflows.",
+    "Today I work on a production EdTech LMS (web + mobile) at Hubblehox, used by schools, teachers, students and parents — owning features end to end, from React Native screens and reusable UI components to Cloud Run upload pipelines, bulk PDF generation and MongoDB aggregations.",
     "I believe in writing clean, maintainable code that delivers value to users and stakeholders alike.",
   ],
   facts: [
     { label: "Currently", value: "Full Stack Developer at Hubblehox" },
     { label: "Education", value: "MCA, Tezpur University" },
     { label: "Shipping since", value: "2024" },
-    { label: "Core stack", value: "React · Next.js · NodeJS · NestJS · MongoDB" },
+    { label: "Core stack", value: "React · Next.js · React Native · NestJS · MongoDB · GCP" },
   ],
   focus: [
-    { title: "Frontend", text: "Responsive interfaces with React, Next.js and TypeScript." },
-    { title: "Backend", text: "Scalable APIs with Node.js, Express and NestJS." },
+    { title: "Frontend", text: "Responsive interfaces with React, Next.js and TypeScript, and mobile apps in React Native." },
+    { title: "Backend", text: "Scalable APIs with Node.js, Express and NestJS, with heavy jobs on GCP Cloud Run." },
     { title: "Data", text: "Efficient schemas and queries in MongoDB and MySQL." },
     { title: "Delivery", text: "End-to-end ownership, from concept to deployment." },
   ],
@@ -98,6 +98,8 @@ export const skillGroups: SkillGroup[] = [
     items: [
       { name: "React", icon: "react" },
       { name: "Next.js", icon: "nextjs" },
+      { name: "React Native", icon: "reactnative" },
+      { name: "Expo Router" },
       { name: "HTML", icon: "html" },
       { name: "CSS", icon: "css" },
       { name: "Tailwind CSS", icon: "tailwind" },
@@ -114,6 +116,8 @@ export const skillGroups: SkillGroup[] = [
       { name: "NestJS", icon: "nestjs" },
       { name: "REST APIs" },
       { name: "Redis", icon: "redis" },
+      { name: "Puppeteer" },
+      { name: "Cron Jobs" },
     ],
   },
   {
@@ -142,9 +146,11 @@ export const skillGroups: SkillGroup[] = [
     items: [{ name: "JWT", icon: "jwt" }, { name: "Bcrypt" }, { name: "RBAC" }],
   },
   {
-    title: "Cloud · AWS",
-    blurb: "Self-taught, hands-on with the core building blocks.",
+    title: "Cloud · GCP & AWS",
+    blurb: "GCP in production; AWS self-taught with hands-on practice.",
     items: [
+      { name: "GCP Cloud Run" },
+      { name: "Cloud Storage" },
       { name: "EC2", note: "self-taught · hands-on practice" },
       { name: "S3", note: "self-taught · hands-on practice" },
       { name: "IAM", note: "self-taught · hands-on practice" },
@@ -174,6 +180,7 @@ export const skillGroups: SkillGroup[] = [
       { name: "Agile / Scrum" },
       { name: "Excel / Word Integration" },
       { name: "JSON / CSV Parsing" },
+      { name: "Mammoth / JSDOM", note: "DOCX parsing and HTML-to-Word export in the LMS" },
     ],
   },
 ];
@@ -192,52 +199,61 @@ export type Project = {
   tech: string[];
   links: { github?: string; live?: string };
   note?: string;
+  /** Shown as a live badge, for work that is still being built. */
+  status?: string;
 };
 
 export const projects: Project[] = [
   {
     id: "lms",
     title: "Learning Management System",
-    context: "Flagship · Hubblehox",
+    context: "Flagship · Hubblehox · EdTech, web + mobile",
     image: lmsImage,
     imageAlt: "Learning Management System dashboards, course catalog, quizzes and reports",
-    frameLabel: "enterprise-lms · internal",
+    frameLabel: "enterprise-lms · web + mobile",
     description:
-      "Enterprise LMS enabling course management, authentication, bulk uploads and analytics.",
+      "A production EdTech LMS (web + mobile) used by schools, teachers, students and parents — built with React, Next.js, React Native, NestJS, Node.js, TypeScript, MongoDB, MySQL and GCP.",
     features: [
-      "User authentication & authorization",
-      "Learning Objective management",
-      "Excel upload processing",
-      "REST API integration",
-      "Admin dashboard",
-      "Real-time sync",
+      "Bulk upload straight to Cloud Storage via V4 signed URLs",
+      "DOCX, ZIP and SCORM processing on GCP Cloud Run Jobs",
+      "Bulk report-card PDFs from a pooled Puppeteer renderer",
+      "HTML-to-Word lesson-plan export, zipped per batch",
+      "React Native assessment screens (Expo Router)",
+      "Safe re-uploads: content-hash dedup and idempotent upserts",
+      "Role-based reports on MongoDB aggregation",
+      "Assessments: term-end, pre/post tests, blueprints and rubrics",
+      "Learning progress for video, PDF, audio, PPT and SCORM",
+      "RBAC permissions, onboarding APIs and cron jobs",
     ],
-    tech: ["React", "Next.js", "Node.js", "NestJS", "MongoDB", "TypeScript"],
+    tech: ["React", "Next.js", "React Native", "Expo Router", "TypeScript", "NestJS", "Node.js", "MongoDB", "MySQL", "GCP Cloud Run", "Cloud Storage", "Puppeteer"],
     links: {},
     note: "Company product — source code is private.",
   },
   {
     id: "ride-it",
     title: "Ride-It",
-    context: "Cab booking & rental platform · MCA major project",
+    context: "Car rentals · Varanasi · MCA project",
+    status: "In progress · since Nov 2026",
     image: rideItImage,
-    imageAlt: "Ride-It cab booking platform landing page",
-    frameLabel: "ride-it · live demo",
+    imageAlt: "Ride-It car rental platform landing page",
+    frameLabel: "ride-it · v3 in progress",
     description:
-      "A MERN cab booking platform with secure authentication, ride booking workflows, driver management, administrative controls and customer feedback — built on a scalable client-server architecture with RESTful APIs.",
+      "Began as my MCA major project in 2025; I am now rebuilding it, a bit at a time, into a chauffeur-driven car rental platform for Varanasi — upfront pricing for hourly, full-day, outstation and airport trips, an operations console that approves bookings and assigns cars and verified chauffeurs, and a chauffeur app that runs each trip to the final bill.",
     features: [
-      "Multi-role authentication (User, Driver, Admin)",
-      "Cab booking and ride management",
-      "Driver onboarding and management",
-      "Admin control panel",
-      "Customer profile management",
-      "Booking history tracking",
-      "Feedback & rating module",
+      "Upfront-priced hourly, full-day, outstation and airport rentals",
+      "Ops console: approve trips, assign car and chauffeur",
+      "No double booking with atomic time-slot locks",
+      "Chauffeur app: PIN start, odometer, final bill",
+      "Safety: trip PIN, SOS and document checks",
+      "Admin roles (Super admin, Operations, Support) with an audit log",
+      "Live notifications over Socket.IO and OpenStreetMap maps",
+      "API test suites with Jest, Supertest and in-memory MongoDB",
+      "Instant rides behind a flag: scheduled, multi-stop, promos, trip sharing",
     ],
-    tech: ["React", "Redux", "Node.js", "Express.js", "MongoDB", "JWT", "Axios", "Bootstrap", "REST API", "Git"],
+    tech: ["React", "Vite", "MUI", "TanStack Query", "Node.js", "Express.js", "MongoDB", "Socket.IO", "Leaflet", "zod", "JWT", "Jest"],
     links: {
       github: "https://github.com/shivam1991git/RIDE-IT",
-      live: "https://ride-it-aed-git-main-thisisshivam1991-6980s-projects.vercel.app",
+      live: "https://ride-it-aed.vercel.app",
     },
   },
   {
@@ -277,26 +293,22 @@ export const experience: TimelineEntry[] = [
     location: "On-site",
     duration: "Jan 2025 — Present",
     current: true,
-    stack: ["React", "Next.js", "TypeScript", "NestJS", "MongoDB"],
+    stack: ["React", "Next.js", "React Native", "TypeScript", "NestJS", "Node.js", "MongoDB", "MySQL", "GCP Cloud Run", "Cloud Storage", "Puppeteer", "Cron Jobs"],
     highlightsLabel: "Key achievements",
     highlights: [
-      "Delivered LMS features supporting large-scale content and user management workflows",
-      "Built automated bulk-upload systems reducing manual data entry efforts significantly",
-      "Improved API and database performance through query optimization, indexing, and aggregation strategies",
-      "Developed reusable component architecture that accelerated feature development across modules",
-      "Successfully integrated document processing workflows for Excel, DOCX, JSON, and ZIP-based content ingestion",
+      "Full Stack Developer on a production EdTech LMS (web + mobile) used by schools, teachers, students and parents",
+      "Lesson-plan bulk upload (primary developer): files go straight from the browser to Google Cloud Storage via V4 signed URLs; NestJS validates ZIP structure, DOCX lesson plans and resources (incl. SCORM), then runs heavy processing as a GCP Cloud Run Job. DOCX parsed with Mammoth + JSDOM and checked against cached master data, with per-file status tracking and downloadable error logs",
+      "Made re-uploads safe: content-hash image dedup, conditional GCS writes and duplicate-key-safe upserts that keep approval status correct",
+      "Report cards: bulk PDF generation with Puppeteer (headless Chromium) – shared browser, reusable page pool, startup warm-up, tuned Chromium flags, cached image assets and capped parallel rendering; zipped with archiver",
+      "Lesson-plan bulk download: custom HTML-to-Word converter (docx + JSDOM) keeping images, nested bullets and resource tags; ZIP per batch with capped concurrency so one bad file never fails the batch",
+      "React Native (Expo Router, TypeScript): building assessment screens for the LMS mobile app",
     ],
     detailsLabel: "Responsibilities",
     details: [
-      "Developing and maintaining enterprise Learning Management System (LMS) using React, Next.js, TypeScript, NestJS, and MongoDB",
-      "Building scalable RESTful APIs and optimized database queries",
-      "Implementing bulk data upload workflows with Excel parsing, validation, transformation, and database integration",
-      "Developing document-processing pipelines including DOCX reading, ZIP extraction and JSON parsing",
-      "Creating reusable and modular UI components to improve maintainability and development speed",
-      "Implementing pagination, filtering, sorting, and search functionalities for large datasets",
-      "Designing MongoDB aggregation pipelines and optimizing queries for improved performance",
-      "Collaborating with product, QA, and development teams to deliver new features and enhancements",
-      "Debugging production issues, improving application reliability, and optimizing frontend and backend performance",
+      "Role-based reports on MongoDB aggregation with filters, search, sorting and pagination; optimised slow aggregations",
+      "Assessments: term-end and regular assessments, pre/post tests, scoring config, blueprints and rubrics",
+      "Learning-progress tracking (resume, mark-as-complete) for video, PDF, audio, PPT and SCORM content",
+      "Student/teacher onboarding APIs, Excel bulk upload/download, email notifications, RBAC permissions and cron jobs",
     ],
   },
   {

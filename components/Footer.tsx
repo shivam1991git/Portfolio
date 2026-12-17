@@ -12,8 +12,8 @@ export default function Footer() {
           <div className="md:col-span-5">
             <p className="text-2xl font-medium tracking-tight">{profile.name}</p>
             <p className="mt-3 max-w-sm text-sm leading-6 text-muted">
-              Full stack developer building scalable web applications and solving complex problems
-              with clean, considered code. Open to full-time opportunities and freelance projects.
+              Full stack developer: web, mobile, APIs and cloud. I own features from the first
+              requirement to production. Open to full-time roles and freelance projects.
             </p>
           </div>
 

@@ -15,12 +15,12 @@ export default function Home() {
       <main id="main">
         <Hero />
         <About />
-        <Skills />
         <Projects />
         <Experience />
-        <Education />
-        <Learning />
+        <Skills />
         <WhyHireMe />
+        <Learning />
+        <Education />
         <Contact />
       </main>
       <Footer />

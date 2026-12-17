@@ -6,7 +6,7 @@ export default function Education() {
   return (
     <StorySection
       id="education"
-      index="05"
+      index="07"
       label="Education"
       title={
         <>

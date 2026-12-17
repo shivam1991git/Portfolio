@@ -271,14 +271,14 @@ export default function Skills() {
   return (
     <Section
       id="skills"
-      index="02"
+      index="04"
       label="Skills"
       title={
         <>
           A toolkit for the <Serif>entire</Serif> stack.
         </>
       }
-      intro="Technologies I use to build modern, scalable applications — each one tied to real work, not a percentage bar."
+      intro="Each one is tied to real work, not a percentage bar. Hover a skill to see where I used it."
     >
       <Marquee />
       <Stats />

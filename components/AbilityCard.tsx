@@ -3,7 +3,8 @@
 import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { about, profile, skillGroups } from "../lib/content";
+import { about, profile, proofStats } from "../lib/content";
+import type { TechIconKey } from "../lib/tech-icons";
 import { TechIcon } from "./ui/Icons";
 
 /* =====================================================================
@@ -15,7 +16,18 @@ import { TechIcon } from "./ui/Icons";
    ===================================================================== */
 
 const spring = { stiffness: 170, damping: 18, mass: 0.6 };
-const coreStack = skillGroups.flatMap((g) => g.items).filter((s) => s.icon).slice(0, 10);
+/** The stack shown on the back of the card: logo and name. */
+const coreStack: { name: string; icon: TechIconKey }[] = [
+  { name: "React", icon: "react" },
+  { name: "React Native", icon: "reactnative" },
+  { name: "GCP", icon: "gcp" },
+  { name: "Node.js", icon: "nodejs" },
+  { name: "Express", icon: "express" },
+  { name: "Next.js", icon: "nextjs" },
+  { name: "NestJS", icon: "nestjs" },
+  { name: "MongoDB", icon: "mongodb" },
+  { name: "Redux", icon: "redux" },
+];
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 type OrientationCtor = { requestPermission?: () => Promise<"granted" | "denied"> };
@@ -180,24 +192,26 @@ export default function AbilityCard() {
                 <span className="text-accent">Ability card</span>
                 <span>No. 001</span>
               </div>
-              <p className="relative mt-6 text-3xl font-semibold tracking-[-0.04em]">{profile.name}</p>
+              <p className="relative mt-4 text-2xl font-semibold tracking-[-0.04em] sm:mt-6 sm:text-3xl">{profile.name}</p>
               <p className="relative mt-1 text-sm text-muted">{profile.role}</p>
 
-              <p className="relative mt-7 font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">Core stack</p>
-              <ul className="relative mt-3 grid grid-cols-5 gap-2">
+              <p className="relative mt-5 font-mono text-[11px] uppercase tracking-[0.18em] text-subtle sm:mt-7">Core stack- MERN</p>
+              {/* logo + name, three to a row */}
+              <ul className="relative mt-3 grid grid-cols-3 gap-2">
                 {coreStack.map((s) => (
                   <li
                     key={s.name}
-                    title={s.name}
-                    className="grid aspect-square place-items-center rounded-lg border border-line bg-ink-800/60 text-muted"
+                    className="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-ink-800/60 px-2 py-1.5 sm:px-2.5 sm:py-2"
                   >
-                    <TechIcon name={s.icon!} className="h-[45%] w-[45%]" />
+                    <TechIcon name={s.icon} className="h-4 w-4 shrink-0 text-fg sm:h-[18px] sm:w-[18px]" />
+                    <span className="min-w-0 text-[11px] leading-[1.15] text-fg/90 sm:text-xs">{s.name}</span>
                   </li>
                 ))}
               </ul>
 
-              <dl className="relative mt-auto divide-y divide-line border-t border-line text-sm">
-                {about.facts.slice(0, 3).map((f) => (
+              {/* the facts need room: hidden on the small phone-sized card */}
+              <dl className="relative mt-auto hidden divide-y divide-line border-t border-line text-sm sm:block">
+                {about.facts.slice(0, 2).map((f) => (
                   <div key={f.label} className="flex items-baseline justify-between gap-4 py-2.5">
                     <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-subtle">{f.label}</dt>
                     <dd className="truncate text-right text-fg">{f.value}</dd>
@@ -209,12 +223,21 @@ export default function AbilityCard() {
         </motion.div>
       </div>
 
-      <figcaption className="mt-4 flex items-center justify-center gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-subtle">
-        <span>{profile.name}</span>
-        {/* <span className="text-right">
-          <span className="hidden [@media(pointer:fine)]:inline">Hover the card to see the details</span>
-          <span className="[@media(pointer:fine)]:hidden">Tilt or drag · tap to flip</span>
-        </span> */}
+      {/* proof up front: numbers from real work, right under the photo */}
+      <figcaption className="mt-5">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 border-y border-line py-5 text-center sm:grid-cols-4 sm:gap-x-3">
+          {proofStats.map((s) => (
+            <div key={s.label} className="min-w-0">
+              <dt className="sr-only">{s.label}</dt>
+              <dd>
+                <span className="block text-2xl font-semibold tracking-[-0.04em] tabular-nums text-fg sm:text-[1.65rem]">
+                  {s.value}
+                </span>
+                <span className="mx-auto mt-1 block max-w-[11rem] text-pretty text-xs leading-4 text-muted">{s.label}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
       </figcaption>
     </figure>
   );

@@ -222,8 +222,8 @@ export default function Contact() {
               variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease, delay: 0.5 } } }}
               className="mt-6 max-w-xl text-pretty text-base leading-7 text-muted"
             >
-              Have a project in mind or want to discuss opportunities? I&apos;m always open to new projects, creative
-              ideas, or being part of your team&apos;s vision — I&apos;d love to hear from you.
+              Hiring for a full-stack, frontend, backend or React Native role? Need an MVP, an internal tool or an
+              admin console built? Tell me what you&apos;re working on and I&apos;ll tell you how I&apos;d approach it.
             </motion.p>
             <motion.div
               variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease, delay: 0.65 } } }}

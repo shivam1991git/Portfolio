@@ -11,13 +11,13 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, Check, Github, Lock } from "lucide-react";
+import { Check } from "lucide-react";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { projects, type Project } from "../lib/content";
 import { ease } from "../lib/motion";
 import { lockScroll, scrollToTarget } from "../lib/scroll";
-import { Tag } from "./ui/Icons";
+import ProjectRoom from "./ProjectRoom";
 
 /** Live badge for a project that is still being built. */
 function StatusBadge({ text, className = "" }: { text: string; className?: string }) {
@@ -50,7 +50,6 @@ const DOORS: Record<string, { color: string; plate: string }> = {
   ecommerce: { color: "#6c7b64", plate: "E-Commerce" },
 };
 const doorOf = (p: Project) => DOORS[p.id] ?? { color: "#2b2b33", plate: p.title };
-const pad = (n: number) => String(n).padStart(2, "0");
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 const ANG_HOVER = 15; // a crack of light on hover
@@ -229,186 +228,6 @@ function walkBack(stage: HTMLElement, from: Walk, reduced: boolean, onDone: () =
     }
   };
   requestAnimationFrame(step);
-}
-
-/* ---------------------------------------------------------------- */
-
-/** The project's room: it floats in out of the dark once you've walked through. */
-function ProjectRoom({ index, onBack, leaving }: { index: number; onBack: () => void; leaving: boolean }) {
-  const project = projects[index];
-  const { color } = doorOf(project);
-  const backRef = useRef<HTMLButtonElement>(null);
-  const deviceRef = useRef<HTMLDivElement>(null);
-  const rx = useSpring(0, { stiffness: 120, damping: 18 });
-  const ry = useSpring(0, { stiffness: 120, damping: 18 });
-
-  const onBackRef = useRef(onBack);
-  useEffect(() => {
-    onBackRef.current = onBack;
-  });
-  useEffect(() => {
-    backRef.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onBackRef.current();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
-  const float = (k: number) => ({
-    initial: { opacity: 0, y: 40 },
-    animate: leaving ? { opacity: 0, y: 24 } : { opacity: 1, y: 0 },
-    transition: leaving ? { duration: 0.35, ease } : { duration: 0.9, ease, delay: 0.25 + k * 0.09 },
-  });
-
-  return (
-    <motion.div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`${project.title} — project`}
-      className="fixed inset-0 z-[90] bg-[var(--room)]"
-      initial={{ opacity: 1 }}
-      animate={{ opacity: leaving ? 0 : 1 }}
-      transition={{ duration: 0.36, delay: leaving ? 0.5 : 0 }}
-    >
-      <motion.div
-        data-lenis-prevent
-        className="absolute inset-0 overflow-y-auto overscroll-contain bg-ink-950 sm:inset-2 sm:rounded-[2rem] sm:border sm:border-line"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: leaving ? 0 : 1 }}
-        transition={{ duration: leaving ? 0.4 : 0.7, ease: "easeOut" }}
-      >
-        <div className="mx-auto max-w-6xl px-5 pb-32 pt-10 sm:px-10 sm:pt-16">
-          <motion.p {...float(0)} className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-subtle">
-            <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden="true" />
-            Project {pad(index + 1)} / {pad(N)}
-            <span className="text-line-strong">·</span>
-            <span className="truncate">{project.context}</span>
-          </motion.p>
-          <motion.h2
-            {...float(1)}
-            className="mt-5 text-balance text-[clamp(2.8rem,8.5vw,7rem)] font-semibold leading-[0.95] tracking-[-0.05em]"
-          >
-            {project.title}
-          </motion.h2>
-          {project.status && (
-            <motion.div {...float(1)} className="mt-5">
-              <StatusBadge text={project.status} />
-            </motion.div>
-          )}
-          <motion.p {...float(2)} className="mt-6 max-w-2xl text-pretty text-lg leading-8 text-muted">
-            {project.description}
-          </motion.p>
-
-          {/* the showcase card */}
-          <motion.div
-            {...float(3)}
-            className="mt-12 grid items-center gap-10 overflow-hidden rounded-[2rem] border border-line bg-ink-900 p-6 shadow-2xl shadow-black/20 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-14"
-          >
-            <div className="lg:col-span-5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-subtle">What I built</p>
-              <ul className="mt-5 space-y-3">
-                {project.features.map((f) => (
-                  <li key={f} className="flex gap-3 text-[15px] leading-6 text-fg/90">
-                    <span
-                      className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white"
-                      style={{ background: color }}
-                      aria-hidden="true"
-                    >
-                      <Check size={12} strokeWidth={3} />
-                    </span>
-                    {f}
-                  </li>
-                ))}
-              </ul>
-              <ul className="mt-8 flex flex-wrap gap-2">
-                {project.tech.map((t) => (
-                  <li key={t}>
-                    <Tag>{t}</Tag>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* a browser window that leans toward the pointer */}
-            <div
-              className="[perspective:1400px] lg:col-span-7"
-              onPointerMove={(e) => {
-                const r = deviceRef.current?.getBoundingClientRect();
-                if (!r || e.pointerType !== "mouse") return;
-                ry.set(((e.clientX - r.left) / r.width - 0.5) * 10);
-                rx.set(-((e.clientY - r.top) / r.height - 0.5) * 8);
-              }}
-              onPointerLeave={() => {
-                rx.set(0);
-                ry.set(0);
-              }}
-            >
-              <motion.div
-                ref={deviceRef}
-                style={{ rotateX: rx, rotateY: ry }}
-                className="overflow-hidden rounded-2xl border border-line-strong bg-ink-950 shadow-2xl shadow-black/40"
-              >
-                <div className="flex items-center gap-2 border-b border-line px-4 py-3">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-                  <span className="mx-auto truncate rounded-md bg-tint/[0.05] px-3 py-1 font-mono text-[11px] text-subtle">
-                    {project.frameLabel}
-                  </span>
-                </div>
-                <div className="relative aspect-[16/10]">
-                  <Image src={project.image} alt={project.imageAlt} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-top" />
-                </div>
-              </motion.div>
-            </div>
-          </motion.div>
-
-          <motion.div {...float(4)} className="mt-10 flex flex-wrap items-center gap-3">
-            {project.links.live && (
-              <a
-                href={project.links.live}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 items-center gap-2 rounded-full bg-fg px-6 text-sm font-medium text-ink-950 transition-colors hover:bg-accent"
-              >
-                Live demo
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
-            )}
-            {project.links.github && (
-              <a
-                href={project.links.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-12 items-center gap-2 rounded-full border border-line-strong px-6 text-sm font-medium transition-colors hover:bg-tint/[0.04]"
-              >
-                <Github size={15} aria-hidden="true" />
-                Source code
-              </a>
-            )}
-            {project.note && (
-              <p className="inline-flex items-center gap-2 text-sm text-subtle">
-                <Lock size={14} aria-hidden="true" />
-                {project.note}
-              </p>
-            )}
-          </motion.div>
-        </div>
-
-        <motion.button
-          ref={backRef}
-          type="button"
-          onClick={onBack}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: leaving ? 0 : 1, y: 0 }}
-          transition={{ duration: 0.5, ease, delay: leaving ? 0 : 0.6 }}
-          className="fixed bottom-5 left-5 z-10 inline-flex h-12 items-center gap-2 rounded-full border border-line-strong bg-ink-900/85 px-5 text-sm font-medium text-fg shadow-lg backdrop-blur-xl transition-colors hover:bg-ink-800 sm:bottom-8 sm:left-8"
-        >
-          <ArrowLeft size={16} aria-hidden="true" />
-          Back to the doors
-        </motion.button>
-      </motion.div>
-    </motion.div>
-  );
 }
 
 /* ---------------------------------------------------------------- */
@@ -594,7 +413,7 @@ export default function Projects() {
 
           <div className="relative mx-auto flex w-full max-w-6xl flex-col items-center px-5 pt-24 max-sm:min-h-0 max-sm:flex-1 sm:px-8 sm:pt-28">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-subtle">
-              <span className="text-accent">03</span>
+              <span className="text-accent">02</span>
               <span className="mx-2 text-line-strong">/</span>
               Selected work
             </p>
@@ -609,6 +428,9 @@ export default function Projects() {
             >
               Every project hides behind a door
             </motion.h2>
+            <p className="mt-4 max-w-xl text-pretty text-center text-[15px] leading-7 text-muted max-sm:hidden">
+              Open a door for the full case study: the problem, what I built, how it works and the decisions behind it.
+            </p>
 
             {/* phones: the story of the door in front of you */}
             <div className="mt-6 min-h-[8.5rem] w-full sm:hidden" aria-live="polite">
@@ -710,7 +532,7 @@ export default function Projects() {
                     <p className="mt-2 font-mono text-xs font-bold uppercase tracking-[0.1em] text-muted">{shown.context}</p>
                     {shown.status && <StatusBadge text={shown.status} className="mt-3" />}
                     <ul className="mt-5 flex flex-col gap-2.5">
-                      {shown.features.slice(0, 5).map((f, k) => (
+                      {shown.features.slice(0, 4).map((f, k) => (
                         <motion.li
                           key={f}
                           initial={{ opacity: 0, x: -8 }}
@@ -755,11 +577,19 @@ export default function Projects() {
         animate={{ opacity: hovered >= 0 && !busy ? 1 : 0 }}
         transition={{ duration: 0.2 }}
       >
-        Click to enter
+        Open the case study
       </motion.span>
 
       <AnimatePresence>
-        {room && <ProjectRoom key={room.index} index={room.index} leaving={room.leaving} onBack={leave} />}
+        {room && (
+          <ProjectRoom
+            key={room.index}
+            index={room.index}
+            color={doorOf(projects[room.index]).color}
+            leaving={room.leaving}
+            onBack={leave}
+          />
+        )}
       </AnimatePresence>
     </section>
   );

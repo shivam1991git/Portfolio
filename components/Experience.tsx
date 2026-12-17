@@ -6,14 +6,14 @@ export default function Experience() {
   return (
     <StorySection
       id="experience"
-      index="04"
+      index="03"
       label="Experience"
       title={
         <>
           Where I&apos;ve <Serif>shipped.</Serif>
         </>
       }
-      intro="A professional journey building real-world applications — from reusable React components to enterprise data pipelines."
+      intro="Two companies, both shipping to real users. The full LMS case studies are in the Work section above."
       entries={experience}
     />
   );

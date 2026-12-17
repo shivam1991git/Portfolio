@@ -1,10 +1,7 @@
-import { Code2, Database, Rocket, Server } from "lucide-react";
 import { about } from "../lib/content";
 import HeroVisual from "./HeroVisual";
 import { Reveal } from "./ui/Reveal";
 import { Section, Serif } from "./ui/Section";
-
-const focusIcons = [Code2, Server, Database, Rocket];
 
 export default function About() {
   return (
@@ -14,7 +11,7 @@ export default function About() {
       label="About"
       title={
         <>
-          Engineer by training, <Serif>builder</Serif> by habit.
+          I build it, ship it, and <Serif>keep it running.</Serif>
         </>
       }
       intro={about.lead}
@@ -53,19 +50,6 @@ export default function About() {
                 </div>
               ))}
             </dl>
-          </Reveal>
-
-          <Reveal delay={0.15} className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
-            {about.focus.map((item, i) => {
-              const Icon = focusIcons[i];
-              return (
-                <div key={item.title} className="bg-ink-950 p-6 transition-colors duration-300 hover:bg-ink-900">
-                  <Icon size={20} className="text-accent" aria-hidden="true" />
-                  <h3 className="mt-5 text-lg font-medium tracking-tight">{item.title}</h3>
-                  <p className="mt-1.5 text-sm leading-6 text-muted">{item.text}</p>
-                </div>
-              );
-            })}
           </Reveal>
         </div>
       </div>

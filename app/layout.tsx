@@ -20,7 +20,7 @@ const instrumentSerif = Instrument_Serif({
 
 const title = "Shivam Singh — Full Stack Developer";
 const description =
-  "Full stack developer building production-ready web applications with React, Next.js, Node.js, NestJS and MongoDB.";
+  "Full stack developer (web, mobile, APIs, cloud). Case studies from a production EdTech LMS and Ride-It, a car-rental platform: Next.js, React Native, NestJS, MongoDB and Google Cloud.";
 
 export const metadata: Metadata = {
   title,

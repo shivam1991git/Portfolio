@@ -300,7 +300,7 @@ export const projects: Project[] = [
     links: {},
     note: "Company product: the source code is private.",
     stats: [
-      { value: "~616", label: "commits (web 333 · API 280 · mobile in progress)" },
+      { value: "616+", label: "commits (web 333 · API 280 · mobile in progress)" },
       { value: "6", label: "user types served, from admins to parents" },
       { value: "70+", label: "REST endpoints developed" },
       { value: "7", label: "major features owned end to end" },

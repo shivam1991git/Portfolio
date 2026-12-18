@@ -49,9 +49,9 @@ const label = "font-mono text-[11px] uppercase tracking-[0.18em] text-subtle";
 
 /* ---------------------------------------------------------------- */
 
-function Stats({ stats }: { stats: NonNullable<Project["stats"]> }) {
+function Stats({ stats, compact = false }: { stats: NonNullable<Project["stats"]>; compact?: boolean }) {
   return (
-    <dl className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line ${stats.length % 3 === 0 ? "sm:grid-cols-3" : "lg:grid-cols-4"}`}>
+    <dl className={`grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line ${compact ? "" : stats.length % 3 === 0 ? "sm:grid-cols-3" : "lg:grid-cols-4"}`}>
       {stats.map((s) => (
         <div key={s.label} className="bg-ink-950 p-5 sm:p-6">
           <dt className="sr-only">{s.label}</dt>
@@ -131,16 +131,18 @@ function CaseStudyItem({
   open,
   onToggle,
   color,
+  anchor,
 }: {
   cs: CaseStudy;
   n: number;
   open: boolean;
   onToggle: () => void;
   color: string;
+  anchor: string;
 }) {
   const bodyId = `cs-${cs.id}`;
   return (
-    <li className={`rounded-[1.5rem] border transition-colors duration-300 ${open ? "border-line-strong bg-ink-900" : "border-line hover:border-line-strong"}`}>
+    <li id={anchor} className={`scroll-mt-20 rounded-[1.5rem] border transition-colors duration-300 ${open ? "border-line-strong bg-ink-900" : "border-line hover:border-line-strong"}`}>
       <button
         type="button"
         onClick={onToggle}
@@ -155,7 +157,6 @@ function CaseStudyItem({
             <span className="h-1.5 w-1.5 rounded-full" style={{ background: color }} aria-hidden="true" />
             {cs.scope}
           </span>
-          <span className="mt-3 block max-w-3xl text-pretty text-[15px] leading-7 text-muted">{cs.summary}</span>
         </span>
         <span
           aria-hidden="true"
@@ -254,19 +255,31 @@ function CaseStudyItem({
   );
 }
 
-function CaseStudies({ items, color }: { items: CaseStudy[]; color: string }) {
-  const [open, setOpen] = useState<Set<string>>(() => new Set(items.slice(0, 1).map((c) => c.id)));
-  const toggle = (id: string) =>
-    setOpen((cur) => {
-      const next = new Set(cur);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+function CaseStudies({
+  items,
+  color,
+  open,
+  onToggle,
+  anchor,
+}: {
+  items: CaseStudy[];
+  color: string;
+  open: Set<string>;
+  onToggle: (id: string) => void;
+  anchor: (id: string) => string;
+}) {
   return (
     <ol className="space-y-3">
       {items.map((cs, k) => (
-        <CaseStudyItem key={cs.id} cs={cs} n={k + 1} open={open.has(cs.id)} onToggle={() => toggle(cs.id)} color={color} />
+        <CaseStudyItem
+          key={cs.id}
+          cs={cs}
+          n={k + 1}
+          open={open.has(cs.id)}
+          onToggle={() => onToggle(cs.id)}
+          color={color}
+          anchor={anchor(cs.id)}
+        />
       ))}
     </ol>
   );
@@ -397,6 +410,22 @@ export default function ProjectRoom({
     { id: "next", label: "What's next", on: !!project.next?.length },
   ].filter((n) => n.on);
 
+  const cases = project.caseStudies ?? [];
+  const anchor = (id: string) => `case-${project.id}-${id}`;
+  const [openCases, setOpenCases] = useState<Set<string>>(() => new Set(cases.slice(0, 1).map((c) => c.id)));
+  const toggleCase = (id: string) =>
+    setOpenCases((cur) => {
+      const next = new Set(cur);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  /** "Read in detail": open that case study and bring it into view. */
+  const readCase = (id: string) => {
+    setOpenCases((cur) => new Set(cur).add(id));
+    window.setTimeout(() => document.getElementById(anchor(id))?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+  };
+
   const jump = (id: string) => document.getElementById(sid(id))?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
@@ -475,30 +504,12 @@ export default function ProjectRoom({
         )}
 
         <div className="mx-auto max-w-6xl space-y-24 px-5 pb-40 pt-12 sm:px-10 sm:space-y-28">
-          {/* ===== overview: the numbers and the highlights ===== */}
+          {/* ===== overview: the screenshot and the numbers, then every piece of work in short ===== */}
           <InView id={sid("overview")}>
-            <div className="grid items-center gap-10 overflow-hidden rounded-[2rem] border border-line bg-ink-900 p-6 shadow-2xl shadow-black/20 sm:p-10 lg:grid-cols-12 lg:gap-12 lg:p-12">
-              <div className="lg:col-span-5">
-                <p className={label}>In short</p>
-                <ul className="mt-5 space-y-3">
-                  {project.features.map((f) => (
-                    <li key={f} className="flex gap-3 text-[15px] leading-6 text-fg/90">
-                      <span
-                        className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-white"
-                        style={{ background: color }}
-                        aria-hidden="true"
-                      >
-                        <Check size={12} strokeWidth={3} />
-                      </span>
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* a browser window that leans toward the pointer */}
+            <div className={`grid items-start gap-8 lg:gap-10 ${project.stats ? "lg:grid-cols-12" : ""}`}>
+              {/* a browser window that leans toward the pointer; the image keeps its own shape, so nothing is cropped */}
               <div
-                className="[perspective:1400px] lg:col-span-7"
+                className={`[perspective:1400px] ${project.stats ? "lg:col-span-7" : "mx-auto w-full max-w-3xl"}`}
                 onPointerMove={(e) => {
                   const r = deviceRef.current?.getBoundingClientRect();
                   if (!r || e.pointerType !== "mouse") return;
@@ -523,17 +534,48 @@ export default function ProjectRoom({
                       {project.frameLabel}
                     </span>
                   </div>
-                  <div className="relative aspect-[16/10]">
-                    <Image src={project.image} alt={project.imageAlt} fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover object-top" />
-                  </div>
+                  <Image
+                    src={project.image}
+                    alt={project.imageAlt}
+                    sizes="(min-width: 1024px) 640px, 100vw"
+                    className="block h-auto w-full"
+                  />
                 </motion.div>
               </div>
+
+              {project.stats && (
+                <div className="lg:col-span-5">
+                  <p className={`${label} mb-4`}>At a glance</p>
+                  <Stats stats={project.stats} compact />
+                </div>
+              )}
             </div>
 
-            {project.stats && (
-              <div className="mt-10">
-                <p className={`${label} mb-4`}>At a glance</p>
-                <Stats stats={project.stats} />
+            {cases.length > 0 && (
+              <div className="mt-14">
+                <p className={label}>In short</p>
+                <ol className="mt-5 grid gap-4 md:grid-cols-2">
+                  {cases.map((cs, k) => (
+                    <li
+                      key={cs.id}
+                      className="flex flex-col rounded-2xl border border-line bg-ink-900/60 p-6 transition-colors duration-300 hover:border-line-strong md:[&:last-child:nth-child(odd)]:col-span-2"
+                    >
+                      <div className="flex items-baseline gap-3">
+                        <span className="font-mono text-xs text-accent">{pad(k + 1)}</span>
+                        <h4 className="text-lg font-medium leading-snug tracking-[-0.01em]">{cs.title}</h4>
+                      </div>
+                      <p className="mt-3 flex-1 text-pretty text-[15px] leading-7 text-muted">{cs.summary}</p>
+                      <button
+                        type="button"
+                        onClick={() => readCase(cs.id)}
+                        className="mt-5 inline-flex items-center gap-1.5 self-start rounded-full border border-line-strong px-4 py-2 text-[13px] font-medium text-fg transition-colors hover:border-accent hover:text-accent"
+                      >
+                        Read in detail
+                        <ArrowDown size={14} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                </ol>
               </div>
             )}
           </InView>
@@ -560,7 +602,7 @@ export default function ProjectRoom({
                     : undefined
                 }
               />
-              <CaseStudies items={project.caseStudies} color={color} />
+              <CaseStudies items={cases} color={color} open={openCases} onToggle={toggleCase} anchor={anchor} />
             </InView>
           )}
 

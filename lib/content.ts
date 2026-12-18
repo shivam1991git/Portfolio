@@ -270,14 +270,14 @@ export const projects: Project[] = [
     imageAlt: "Learning Management System dashboards, course catalog, quizzes and reports",
     frameLabel: "enterprise-lms · web + api + mobile",
     description:
-      "A production LMS used by schools. Admins, content teams, coordinators, teachers, students and parents each get their own experience. I work across the whole stack: the Next.js web app, NestJS APIs, MongoDB and MySQL, Google Cloud and, the React Native mobile app.",
+      "A production LMS used by schools. Admins, content teams, coordinators, teachers, students and parents each get their own experience. I work across the whole stack: the Next.js web app, NestJS APIs, MongoDB, Google Cloud and the React Native mobile app.",
     role: "Full Stack Developer · Jan 2025 – present · web, API, cloud & mobile",
     features: [
-      "Built a bulk-upload pipeline: one ZIP of lesson plans, processed on Cloud Run Jobs",
-      "Generated report-card PDFs for a whole grade at once, as one ZIP",
-      "Tracked learning progress across video, PDF, PPT and SCORM, with resume",
-      "Built role-based reports on MongoDB aggregation for 7 user roles",
-      "Building the teacher assessment screens in React Native",
+      "Developed a bulk-upload pipeline that processes a ZIP of lesson plans on Cloud Run Jobs",
+      "Generated report-card PDFs for an entire grade with headless Chromium",
+      "Built progress tracking with resume for video, PDF, PPT and SCORM content",
+      "Developed role-based reports on MongoDB aggregation pipelines",
+      "Developed the teacher assessment screens for the React Native app",
     ],
     tech: [
       "React",
@@ -288,7 +288,6 @@ export const projects: Project[] = [
       "NestJS",
       "Node.js",
       "MongoDB",
-      "MySQL",
       "GCP Cloud Run",
       "Cloud Storage",
       "Puppeteer",
@@ -301,10 +300,10 @@ export const projects: Project[] = [
     links: {},
     note: "Company product: the source code is private.",
     stats: [
-      { value: "~616", label: "commits · web 333 · API 280 · mobile, starting" },
+      { value: "616+", label: "commits (web 333 · API 280 · mobile in progress)" },
       { value: "6", label: "user types served, from admins to parents" },
-      { value: "70+", label: "REST endpoints added" },
-      { value: "7", label: "big features owned end to end" },
+      { value: "70+", label: "REST endpoints developed" },
+      { value: "7", label: "major features owned end to end" },
     ],
     diagram: {
       users: ["Admin", "Content team", "Coordinator", "Teacher", "Student", "Parent"],
@@ -327,7 +326,7 @@ export const projects: Project[] = [
         title: "Lesson-plan bulk upload pipeline",
         scope: "Main developer · Web + API + Cloud",
         summary:
-          "Content teams upload hundreds of lesson plans as a single ZIP. Everything is checked first, the heavy work runs in the background, and the report says exactly which file failed and why.",
+          "Replaced one-by-one form entry with a single-ZIP bulk upload for lesson plans and their resources (DOCX, video, PDF and SCORM). The browser uploads straight to Google Cloud Storage through V4 signed URLs, and the NestJS API validates the whole package before writing anything. It then hands the heavy DOCX parsing and linking to a Cloud Run Job, while users track progress and download a file-by-file error report.",
         problem:
           "Content teams were creating hundreds of lesson plans one at a time through forms. They needed to upload a whole set at once: Word documents plus videos, PDFs and SCORM packages, all in one ZIP.",
         built:
@@ -340,7 +339,7 @@ export const projects: Project[] = [
           "Each file's status is recorded. The user follows progress through status and error-log endpoints and can download a per-file error report.",
         ],
         decisions: [
-          "Async job pattern: the API only validates and hands off, so it stays fast.",
+          "Async job pattern: the API only validates the upload and hands it off, so it stays fast.",
           "Master data is loaded once per batch into Maps, so each value check is an O(1) lookup instead of a DB call per field.",
           "A small concurrency helper runs uploads in parallel with a cap. This is much faster than uploading one file at a time, and the cap prevents crashes from too many open files.",
           "Large video and audio files are streamed to storage instead of being loaded into memory.",
@@ -365,7 +364,7 @@ export const projects: Project[] = [
           },
           {
             problem: "One broken image failed the whole lesson plan",
-            solution: "Each image fails on its own, and the lesson plan continues",
+            solution: "Each image is handled separately, so one failure no longer stops the lesson plan",
           },
         ],
         result:
@@ -377,8 +376,8 @@ export const projects: Project[] = [
         title: "Student report-card PDF generation",
         scope: "Web + API · performance owner",
         summary:
-          "Designed, multi-page report cards for every student in a grade, rendered by headless Chromium and downloaded as one ZIP, with the renderer tuned for speed.",
-        problem: "Schools needed designed, multi-page report cards for every student in a grade, downloadable all together.",
+          "Built bulk generation of designed, multi-page report cards for an entire grade. The API fetches the whole class's assessment data in one call, fills HTML/CSS templates, renders each one to PDF with Puppeteer and zips the result. To keep it fast, I tuned the renderer with a shared, pre-warmed Chromium instance, a reusable tab pool and capped parallel rendering.",
+        problem: "Schools needed designed, multi-page report cards for every student in a grade, that could be downloaded together.",
         built:
           "A coordinator picks a grade, year and term. The API gathers each student's assessment data in one bulk call, fills HTML/CSS templates (a cover page per grade level, then content pages), renders each to PDF with Puppeteer and zips them. The web app also previews a single card.",
         flow: [
@@ -391,8 +390,8 @@ export const projects: Project[] = [
           "One shared Chromium browser, warmed up when the app starts, so the first request is not slow.",
           "A pool of reusable tabs instead of a new tab per student, with tuned launch flags to cut each tab's overhead.",
           "Capped parallel rendering with a small concurrency helper, so several PDFs render at once without overloading the CPU.",
-          "Background images converted once by a build script, so no image conversion happens per request.",
-          "Timing logs for each step (page setup, fonts, images, PDF) to find the slow step from evidence.",
+          "Background images are converted once by a build script, so no conversion happens at request time.",
+          "Timing logs for each step (page setup, fonts, images, PDF) show exactly which step is slow.",
         ],
         result: "Coordinators download a whole grade's report cards in one click, and the renderer stays responsive as classes grow.",
         tech: ["NestJS", "Puppeteer", "Chromium", "HTML/CSS templates", "archiver", "Next.js"],
@@ -402,16 +401,16 @@ export const projects: Project[] = [
         title: "Lesson-plan bulk download (HTML → Word)",
         scope: "Main developer · API + Web",
         summary:
-          "A custom HTML-to-Word converter, so teams can download lesson plans, edit them offline and upload them again. The round trip works.",
+          "Wrote a custom HTML-to-Word converter with the docx library and JSDOM, so teams can download lesson plans, edit them offline and upload them again. It preserves nested lists, inline images and resource tags, and produces exactly the table format the bulk upload reads back. Plans are zipped in parallel, and a failing plan is reported instead of breaking the whole download.",
         problem: "Teams wanted to download existing lesson plans as Word files, edit them offline and upload them again.",
         built:
           "A converter built on the docx library and JSDOM that walks the HTML tree. Each lesson plan becomes a two-column Word table in exactly the format the bulk upload reads, so a download and re-upload round trip works.",
         flow: [
-          "The user selects lesson plans. There is a limit per download.",
+          "The user selects lesson plans, up to a set limit per download.",
           "Each plan's HTML is parsed once and converted, keeping nested bullet lists, inline images (scaled to the page using sizes read from the image bytes) and resource or YouTube tags.",
           "The files are zipped with capped concurrency. A bad lesson plan is skipped and reported instead of failing the download.",
         ],
-        decisions: ["Single-pass parsing: each document is parsed once, never again per table cell.", "Partial success over all-or-nothing."],
+        decisions: ["Single-pass parsing: each document is parsed once, never again per table cell.", "Partial success instead of all-or-nothing: one bad plan never stops the download."],
         tech: ["NestJS", "docx", "JSDOM", "archiver", "Next.js"],
       },
       {
@@ -419,7 +418,7 @@ export const projects: Project[] = [
         title: "Learning progress, SCORM & content protection",
         scope: "Web + API",
         summary:
-          "Knows how much of each video, audio, PDF, PPT or SCORM course a learner has finished, and resumes where they stopped, with very few API calls.",
+          "Implemented learning-progress tracking with resume-from-last-position for video, audio, PDF, PPT and SCORM content. Progress is sent only when the learner crosses a new 10% milestone and is saved when the tab closes, which replaced constant polling and cut API calls sharply. SCORM completion is captured through the standard SCORM API, with a fallback for packages that don't follow it.",
         problem:
           "The LMS needed to know how much of each piece of content a learner had actually finished, and to let them pick up where they left off.",
         built:
@@ -442,7 +441,7 @@ export const projects: Project[] = [
         title: "Reports & dashboards",
         scope: "Web + API",
         summary:
-          "Role-based reports for teachers and managers, plus dashboard APIs, built on MongoDB aggregation with server-side pagination.",
+          "Developed eight role-based reports and summary dashboards on MongoDB aggregation pipelines. Every listing API supports filtering, search, sorting and server-side pagination, and returns rows and totals in a single round trip using $facet. On the frontend, the reports use MUI DataGrid tables with filter panels and Excel export.",
         problem: "Managers at each level needed to see completion, usage and workload across schools without exporting raw data.",
         built:
           "Eight role-based reports covering lesson-plan and assessment completion, resource usage, logins, teacher progress and workload, plus summary dashboard APIs.",
@@ -459,10 +458,10 @@ export const projects: Project[] = [
         title: "Assessment system",
         scope: "Web + API",
         summary:
-          "Term-end and regular assessments, blueprints, pre/post tests, scoring configuration and assignments, for both teachers and students.",
+          "Built the assessment module end to end: term-end assessments with rubric-based scoring, regular assessments, reusable blueprints, pre/post tests and per-course scoring rules. Assignments support online and offline submission, feedback and deadline-extension requests. Re-submitting an evaluation updates the existing record instead of creating a duplicate, and new indexes keep the term-end queries fast.",
         problem: "Teachers needed one place to plan, run and score assessments, and the school needed consistent rubrics across classes.",
         built:
-          "Term-end assessment with observations by student and by parameter and rubric-based scoring. Regular assessments with criteria and scores. Assessment blueprints that can be duplicated. Pre/post-test setup per curriculum level. Scoring rules per course. Assignments with online and offline submission, feedback and deadline-extension requests.",
+          "Term-end assessments in which teachers record observations by student or by parameter and score them against rubrics; regular assessments with criteria and scores; blueprints that can be duplicated; pre/post-test setup for each curriculum level; scoring rules for each course; and assignments with online and offline submission, feedback and deadline-extension requests.",
         flow: [
           "Teachers record observations against rubric parameters, viewed by student or by parameter.",
           "Submitting an evaluation again updates it instead of creating a duplicate.",
@@ -476,12 +475,12 @@ export const projects: Project[] = [
         title: "React Native mobile app",
         scope: "Mobile · Expo · current work",
         summary:
-          "Bringing the LMS assessment features to teachers' phones: web screens redesigned for touch, using the same backend APIs.",
+          "Bringing teacher assessments to the React Native (Expo) app. I developed the Regular Assessment screens, with filters, rubric options and learner- and parameter-level detail views, and I'm now building Term-End Assessment. The web layouts were redesigned for touch (drawers became modals and tables became lists), and the app reuses the same NestJS APIs as the web.",
         problem: "Teachers record assessments in the classroom, where a phone is easier to use than a laptop.",
         built:
-          "Regular Assessment is done: a list screen, a filter drawer, rubric options and learner-wise and parameter-wise detail modals. Term-End Assessment is in progress: filters, rubric controls, and student and parameter detail views.",
+          "Completed the Regular Assessment screens: a list screen, a filter drawer, rubric options, and learner-wise and parameter-wise detail modals. Term-End Assessment, with filters, rubric controls and student and parameter detail views, is in progress.",
         flow: [
-          "Web patterns adapted for mobile: drawers became modals, tables became lists, and touch-friendly controls were added.",
+          "Adapted the web patterns for mobile: drawers became modals, tables became lists, and controls were made touch-friendly.",
           "The same NestJS APIs are reused, so web and mobile stay consistent.",
           "Tokens are kept in expo-secure-store, and layouts respect the safe area.",
         ],
@@ -508,7 +507,7 @@ export const projects: Project[] = [
       {
         title: "Production support & debugging",
         items: [
-          "Investigate production issues from the logs, reproduce them, then fix the root cause and ship the fix",
+          "Investigated production issues from the logs, reproduced them, fixed the root cause and shipped the fix",
           "Fixed many production bugs across the web app and the API, including a duplicate API-call bug on the frontend",
           "Structured NestJS logging with timings for each step, to find slow operations from evidence",
           "Specific, descriptive errors, so every failure cause can be told apart in the logs",
@@ -520,7 +519,7 @@ export const projects: Project[] = [
         title: "User & school management",
         items: [
           "Single and bulk student registration from Excel, with row-level validation and a downloadable error log",
-          "Teacher management: create, bulk upload and download, onboarding emails",
+          "Teacher management: creation, bulk upload and download, and onboarding emails",
           "School clusters and cluster users; courses and batches mapped to teachers",
         ],
       },
@@ -561,8 +560,8 @@ export const projects: Project[] = [
     stack: [
       { title: "Frontend", items: ["React", "Next.js", "TypeScript", "MUI + DataGrid", "Redux Toolkit", "React Hook Form", "Axios", "i18next"] },
       { title: "Mobile", items: ["React Native", "Expo", "Expo Router"] },
-      { title: "Backend", items: ["Node.js", "NestJS", "Express", "Mongoose", "TypeORM", "class-validator", "Swagger", "@nestjs/schedule"] },
-      { title: "Data", items: ["MongoDB (aggregation, indexing)", "MySQL"] },
+      { title: "Backend", items: ["Node.js", "NestJS", "Express", "Mongoose", "class-validator", "Swagger", "@nestjs/schedule"] },
+      { title: "Data", items: ["MongoDB (aggregation, indexing)"] },
       { title: "Cloud", items: ["Cloud Storage (signed URLs)", "Cloud Run Jobs"] },
       { title: "Documents & content", items: ["Puppeteer", "Mammoth", "docx", "JSDOM", "archiver", "xlsx", "SCORM", "HTML5 media"] },
       { title: "Workflow", items: ["Git", "Bitbucket", "Jira", "Postman"] },
@@ -582,11 +581,11 @@ export const projects: Project[] = [
       "A chauffeur-driven car rental platform for Varanasi. Customers see the full price before they book and send a request. The operations team approves it and assigns a compliant car and a verified chauffeur. The chauffeur runs the trip from the app, through to the final bill. It started as my MCA major project (A+), and I'm now rebuilding it as a production-grade product.",
     role: "Solo · product decisions, design, frontend, backend, testing & deployment",
     features: [
-      "Three apps in one: customer booking, operations console, chauffeur app",
-      "Atomic slot locks: a car or chauffeur can never be double-booked",
-      "Audited my own v1, then fixed 12 security issues, each covered by a test",
-      "Chauffeur app with trip PIN, SOS and compliance checks",
-      "Upfront pricing for five trip types, plus an itemised final bill",
+      "Built three apps in one: customer booking, an operations console and a chauffeur app",
+      "Prevented double booking with atomic MongoDB slot locks",
+      "Audited my own v1 and fixed 12 security issues, each backed by a test",
+      "Designed upfront pricing for five trip types with an itemised final bill",
+      "Added trip PINs, SOS and document compliance checks for safety",
     ],
     tech: [
       "React",
@@ -608,10 +607,10 @@ export const projects: Project[] = [
       live: "https://ride-it-aed.vercel.app",
     },
     stats: [
-      { value: "3", label: "apps: customer, operations, chauffeur" },
+      { value: "3", label: "apps in one: customer, operations and chauffeur" },
       { value: "16", label: "backend feature modules" },
       { value: "~140", label: "automated API tests" },
-      { value: "12", label: "security findings fixed & tested" },
+      { value: "12", label: "security issues fixed and covered by tests" },
       { value: "5", label: "trip types with upfront pricing" },
       { value: "0", label: "known npm vulnerabilities (Nov 2026)" },
     ],
@@ -624,7 +623,7 @@ export const projects: Project[] = [
         { name: "Socket.IO", note: "live notifications" },
         { name: "OpenStreetMap", note: "places & routes, with an offline fallback" },
         { name: "Nodemailer", note: "emails" },
-        { name: "Background sweeps", note: "close requests nobody approved" },
+        { name: "Background sweeps", note: "closes requests nobody approved" },
       ],
     },
     caseStudies: [
@@ -633,7 +632,7 @@ export const projects: Project[] = [
         title: "No double booking: atomic slot locks",
         scope: "Backend · concurrency",
         summary:
-          "Two customers asking for the same car, or two admins assigning the same chauffeur at the same moment: only one can ever succeed, and the tests prove it.",
+          "Guaranteed that a car or chauffeur can never be double-booked, even when two requests arrive at the same moment. Each reservation is a single conditional MongoDB update that adds a time slot only if no active slot overlaps it, and the slot covers the trip, the drive back and a turnaround buffer. Concurrency tests confirm that exactly one of two simultaneous requests succeeds.",
         problem:
           "A check-then-write approach (\"is the car free? then book it\") lets two simultaneous requests both pass the check and both book the same car.",
         built:
@@ -657,7 +656,7 @@ export const projects: Project[] = [
         title: "Booking lifecycle & operations console",
         scope: "Full stack · state machine",
         summary:
-          "A single table of transitions decides who can move a booking to which state. The operations console approves, assigns, reschedules, records payments and cancels.",
+          "Modelled the booking lifecycle as a state machine, where one transition table defines which actor may move a booking from which state to which. Every change is an atomic update guarded by the current status, so a stale screen can never overwrite newer data. On top of it I built the operations console for approvals, car and chauffeur assignment, rescheduling, payments and cancellations, all recorded in an audit log.",
         problem:
           "A rental passes through customers, admins and chauffeurs. Its status must never make an illegal jump, such as completing a cancelled trip, and every change must be traceable.",
         built:
@@ -675,7 +674,7 @@ export const projects: Project[] = [
         title: "Pricing, final bill & cancellation policy",
         scope: "Product + backend",
         summary:
-          "Upfront prices for hourly, full-day, airport and outstation trips. The final bill adds extras correctly, and the cancellation policy can be configured.",
+          "Designed upfront pricing for five trip types (hourly, full day, airport, outstation one-way and round trip) from a rate card per car class. Each booking stores a snapshot of its rates, and the final bill adds extra km, extra hours, GST, tolls and parking. Payment status is always calculated from the payment records, and refunds follow a configurable tiered cancellation policy.",
         problem: "Customers want a price before they commit. The business needs extras, taxes and refunds handled the same way every time.",
         built:
           "A rate card for each car class (hatchback, sedan, SUV, MUV) and five trip types with their own formulas. At completion, the final bill adds extra km, extra hours after 15 minutes' grace, GST on those extras, and tolls and parking at actual cost.",
@@ -692,7 +691,7 @@ export const projects: Project[] = [
         title: "Security audit of my own v1",
         scope: "Security · testing",
         summary:
-          "I reviewed my own v1 as an attacker would, found 12 issues (2 critical), and fixed each one with an automated test that proves the fix.",
+          "Audited my own v1 the way an attacker would and found 12 issues, two of them critical, such as clients being able to set their own fare. In v2, zod validates every input, fares are recalculated on the server, and sessions use short-lived JWTs in httpOnly cookies with revocation. I also added rate limits, helmet, CSP and ownership checks, and an automated test proves each fix.",
         problem:
           "v1 trusted the client. A request could set its own fare and driver, payment was only cosmetic, and anyone could create the first admin.",
         built: "A v2 that recalculates everything on the server and treats every input as untrusted. Each finding is linked to the test that verifies its fix.",
@@ -710,7 +709,7 @@ export const projects: Project[] = [
         title: "Chauffeur app, compliance & trip safety",
         scope: "Full stack",
         summary:
-          "Chauffeurs run the trip from their phone. Only compliant cars and verified chauffeurs can be assigned, and customers get a PIN and SOS.",
+          "Built the chauffeur's trip flow: acknowledge the job, mark arrival, start with the customer's 4-digit PIN and the odometer reading, then complete it with tolls, parking and cash collected to produce the final bill. Only cars with valid documents and chauffeurs with a verified licence and police check can be assigned. Customers get an SOS button that raises an urgent ticket and offers a one-tap call to 112.",
         problem: "Operations needs trips handled correctly on the road, and customers need to feel safe with a chauffeur they have never met.",
         built:
           "The chauffeur flow: acknowledge or decline, mark arrival (from 3 hours before pickup), start with the customer's 4-digit PIN and the odometer reading, then complete with odometer, tolls, parking and cash collected, which produces the final bill.",
@@ -741,17 +740,17 @@ export const projects: Project[] = [
       {
         title: "Product delivery",
         items: [
-          "Phase 1 kept tight: instant rides are built but switched off by a flag, and the web app adapts through /api/meta",
+          "Kept Phase 1 focused: instant rides are built but switched off by a flag, and the web app adapts through /api/meta",
           "A fully offline local mode: no maps, AI, Stripe or SMTP needed",
           "Deployed on Vercel (web), Render (API) and MongoDB Atlas",
         ],
       },
     ],
     next: [
-      "Phase 2: switch on instant city rides, which are already built behind a flag (multi-stop rides, Darshan circuits, promo codes, live trip sharing)",
-      "Email and phone verification at sign-up",
-      "Run card payments end to end against real Stripe test keys",
-      "Online UPI payments in place of manual payment records",
+      "Phase 2: Switch on instant city rides, which are already built behind a flag (multi-stop rides, Darshan circuits, promo codes, live trip sharing)",
+      "Add email and phone verification at sign-up",
+      "Test card payments end to end with real Stripe test keys",
+      "Accept online UPI payments instead of recording payments by hand",
     ],
   },
 
@@ -767,29 +766,59 @@ export const projects: Project[] = [
       "An online store with a product catalogue, a basket and orders, plus an admin panel for managing products and orders. I built it to learn how a typical commerce backend handles sign-in, roles, caching and abuse protection.",
     role: "Personal project · frontend and backend",
     features: [
-      "Product catalogue with infinite scroll (React Query)",
-      "Basket and orders, plus an admin panel for products and orders",
-      "Access and refresh JWTs with role-based permissions",
-      "Redis response caching and Redis-backed rate limiting",
+      "Built a product catalogue with infinite scroll using React Query",
+      "Added a basket, order placement and an admin panel",
+      "Implemented access and refresh JWTs with role-based permissions",
+      "Added Redis response caching and Redis-backed rate limiting",
     ],
     tech: ["React", "React Query", "Chakra UI", "Formik", "Node.js", "Express.js", "MongoDB", "Redis", "JWT", "Joi"],
     links: { github: "https://github.com/shivam1991git/e-commerce-website" },
     caseStudies: [
       {
         id: "store",
-        title: "Storefront & admin panel",
-        scope: "Frontend + backend",
-        summary: "A React storefront and an Express API, with roles, caching and rate limiting built into the backend.",
-        problem: "A store needs a fast catalogue for shoppers and a protected place where admins manage products and orders.",
+        title: "Storefront, basket & admin panel",
+        scope: "Frontend",
+        summary:
+          "Built a React storefront with an infinitely scrolling product catalogue (React Query), product detail pages, a basket and order placement. Admins get a separate panel to create products and manage orders, and every form is validated with Formik and Yup.",
+        problem: "Shoppers need a fast catalogue and a simple checkout, and admins need a protected place to manage products and orders.",
         built:
-          "The shopper side has a product list with infinite scroll, product detail pages, a basket and order placement. The admin side manages products and orders. The forms use Formik and Yup.",
+          "The shopper side has a product list with infinite scroll, product detail pages, a basket and order placement. The admin side lets admins create products and review orders.",
         flow: [
-          "Sign-in issues an access token and a refresh token, and the client refreshes the token automatically.",
-          "Roles (accesscontrol) decide who can create products: users can read, admins can also create.",
-          "Product responses are cached in Redis for 60 seconds, and a Redis-backed rate limiter protects the whole API.",
-          "Inputs are validated with Joi, and errors are returned as consistent Boom responses.",
+          "React Query loads products page by page as the shopper scrolls, and caches what has already been fetched.",
+          "The basket lives in React context, so it stays in sync across every page.",
+          "Protected routes keep the profile and admin pages behind sign-in and the admin role.",
         ],
-        tech: ["React", "React Query", "Chakra UI", "Formik", "Express", "MongoDB", "Redis", "Joi", "Boom"],
+        tech: ["React", "React Query", "Chakra UI", "Formik", "Yup"],
+      },
+      {
+        id: "auth",
+        title: "Sign-in, tokens & roles",
+        scope: "Backend",
+        summary:
+          "Implemented sign-in with short-lived access tokens and refresh tokens that the client renews automatically. Role-based permissions (accesscontrol) separate shoppers from admins, so only admins can create products, and request bodies are validated with Joi.",
+        problem: "The API must know who is calling and what they are allowed to do, without asking users to sign in again every few minutes.",
+        built: "JWT authentication with access and refresh tokens, a role model built on accesscontrol, and Joi validation on every request body.",
+        flow: [
+          "Signing in returns an access token and a refresh token, and the client requests a new access token when the old one expires.",
+          "Roles are defined once: users can read products, and admins inherit that and can also create them.",
+          "Passwords are hashed with bcrypt, and invalid input is rejected before it reaches the database.",
+        ],
+        tech: ["Express", "JWT", "accesscontrol", "bcrypt", "Joi", "MongoDB"],
+      },
+      {
+        id: "cache",
+        title: "Caching & abuse protection",
+        scope: "Backend",
+        summary:
+          "Added Redis to the Express API in two roles: product responses are cached for 60 seconds to reduce database load, and a Redis-backed rate limiter protects every endpoint. Errors are returned in one consistent format using Boom.",
+        problem: "Popular product pages hit the database on every request, and an open API can be flooded with requests.",
+        built: "A Redis response cache for product routes and a rate limiter whose counters live in Redis, so the limit holds across server restarts.",
+        flow: [
+          "Product responses are served from Redis for 60 seconds before the database is queried again.",
+          "Every request passes through the rate limiter, and clients over the limit receive a 429 error.",
+          "Boom turns every error into a consistent JSON response.",
+        ],
+        tech: ["Redis", "express-redis-cache", "express-rate-limit", "Boom"],
       },
     ],
   },
@@ -818,12 +847,12 @@ export const experience: TimelineEntry[] = [
     location: "On-site",
     duration: "Jan 2025 — Present",
     current: true,
-    stack: ["Next.js", "React Native", "TypeScript", "NestJS", "MongoDB", "MySQL", "GCP Cloud Run", "Cloud Storage", "Puppeteer"],
+    stack: ["Next.js", "React Native", "TypeScript", "NestJS", "MongoDB", "GCP Cloud Run", "Cloud Storage", "Puppeteer"],
     highlightsLabel: "What I did",
     highlights: [
       "Core developer on a production EdTech LMS used by schools, working across the Next.js web app, the NestJS APIs, Google Cloud jobs and, the React Native app.",
-      "Own major features end to end, from requirement to production. The full write-ups are in the LMS case studies under Work.",
-      "Production support: I investigate issues from the logs, reproduce them, fix the root cause and ship the fix.",
+      "Owned major features end to end, from the first requirement to production. The full write-ups are in the LMS case studies under Work.",
+      "Handled production support: investigated issues from the logs, reproduced them, fixed the root cause and shipped the fix.",
     ],
     detailsLabel: "How I work there",
     details: [
@@ -836,7 +865,7 @@ export const experience: TimelineEntry[] = [
     org: "BVG India",
     location: "On-site",
     duration: "Sep 2024 — Jan 2025",
-    stack: ["React", "JavaScript", "REST APIs"],
+    stack: ["React", "JavaScript", "REST APIs", "MySQL"],
     highlightsLabel: "What I did",
     highlights: [
       "Built responsive pages and reusable React components for production web applications",
@@ -907,7 +936,7 @@ export const learning: LearningItem[] = [
   {
     title: "PostgreSQL",
     status: "Completed",
-    text: "Completed learning PostgreSQL, adding a second relational database alongside the MySQL and MongoDB I use in production work.",
+    text: "Learned PostgreSQL through self-study, adding a second relational database alongside the MySQL I used at BVG India and the MongoDB I use in production at Hubblehox.",
     topics: ["PostgreSQL", "SQL"],
   },
   {
